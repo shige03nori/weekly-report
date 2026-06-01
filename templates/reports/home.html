@@ -66,4 +66,10 @@
 <div class="mt-4">
   <a href="{% url 'oneone_member_list' %}" class="text-secondary" data-url-name="oneone_member_list">1on1の記録を見る →</a>
 </div>
+{% if user.is_trainee %}
+<div class="mt-4 d-flex align-items-center gap-3 flex-wrap">
+  <a href="{% url 'daily_report_form' %}" class="btn btn-primary btn-sm">今日の日報を提出する</a>
+  <a href="{% url 'daily_report_list' %}" class="text-secondary small">過去の日報を見る →</a>
+</div>
+{% endif %}
 {% endblock %}

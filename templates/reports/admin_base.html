@@ -37,6 +37,8 @@
      href="{% url 'admin_users' %}">ユーザー管理</a>
   <a class="nav-link {% if request.resolver_match.url_name == 'admin_oneone_list' or request.resolver_match.url_name == 'admin_oneone_new' or request.resolver_match.url_name == 'admin_oneone_detail' or request.resolver_match.url_name == 'admin_oneone_member' or request.resolver_match.url_name == 'admin_oneone_questions' %}active bg-primary{% else %}text-secondary border border-secondary{% endif %}"
      href="{% url 'admin_oneone_list' %}" data-url-name="admin_oneone_list">1on1</a>
+  <a class="nav-link {% if request.resolver_match.url_name == 'admin_daily_report_list' or request.resolver_match.url_name == 'admin_daily_report_member' or request.resolver_match.url_name == 'admin_daily_report_detail' %}active bg-primary{% else %}text-secondary border border-secondary{% endif %}"
+     href="{% url 'admin_daily_report_list' %}">日報管理</a>
 </nav>
 {% block admin_content %}{% endblock %}
 </div>
