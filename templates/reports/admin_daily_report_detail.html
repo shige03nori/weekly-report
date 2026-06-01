@@ -4,7 +4,7 @@
   <div>
     <h4 class="mb-1">{{ trainee.name }} の日報</h4>
     <small class="text-secondary">
-      {{ report.date|date:"Y-m-d" }} ／ 初回提出: {{ report.submitted_at|date:"Y-m-d H:i" }}
+      {{ report.date|date:"Y-m-d" }} ／ 提出: {{ report.submitted_at|date:"Y-m-d H:i" }}
     </small>
   </div>
   <a href="{% url 'admin_daily_report_member' user_id=trainee.id %}" class="btn btn-sm btn-outline-secondary">← 一覧</a>
