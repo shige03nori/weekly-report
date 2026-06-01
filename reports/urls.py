@@ -23,4 +23,7 @@ urlpatterns = [
     # メンバー向け 1on1
     path('oneone/', views.oneone_member_list_view, name='oneone_member_list'),
     path('oneone/<int:session_id>/', views.oneone_member_detail_view, name='oneone_member_detail'),
+    # メンバー向け日報
+    path('daily/', views.daily_report_form_view, name='daily_report_form'),
+    path('daily/history/', views.daily_report_list_view, name='daily_report_list'),
 ]

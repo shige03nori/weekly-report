@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}日報履歴 - 週報システム{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0">日報履歴</h4>
+  <a href="{% url 'daily_report_form' %}" class="btn btn-sm btn-primary">今日の日報</a>
+</div>
+
+{% if reports %}
+  <table class="table table-hover">
+    <thead>
+      <tr>
+        <th>日付</th>
+        <th>今日やったこと（抜粋）</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for report in reports %}
+      <tr>
+        <td class="text-nowrap">{{ report.date|date:"Y-m-d" }}</td>
+        <td class="text-secondary">{{ report.today_work|truncatechars:60 }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="text-secondary">まだ日報はありません。</p>
+{% endif %}
+{% endblock %}

@@ -1,11 +1,13 @@
 from datetime import date, datetime, timedelta
+from functools import wraps
 from django.utils import timezone
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from .models import (
     WeeklyReport, Q1ProjectField, Q1FieldTemplate,
-    QuestionSection, QuestionItem, Answer
+    QuestionSection, QuestionItem, Answer, DailyReport
 )
 from .utils import get_week_start, is_editable_week, today as get_today
 
@@ -225,3 +227,42 @@ def oneone_member_detail_view(request, session_id):
         'session': session,
         'sections': sections,
     })
+
+
+def trainee_required(view_func):
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated or not request.user.is_trainee:
+            return HttpResponseForbidden('アクセス権限がありません')
+        return view_func(request, *args, **kwargs)
+    return wrapper
+
+
+@trainee_required
+def daily_report_form_view(request):
+    today = get_today()
+    report = DailyReport.objects.filter(user=request.user, date=today).first()
+
+    if request.method == 'POST':
+        defaults = {
+            'today_work': request.POST.get('today_work', ''),
+            'tomorrow_plan': request.POST.get('tomorrow_plan', ''),
+            'learning': request.POST.get('learning', ''),
+            'concern': request.POST.get('concern', ''),
+        }
+        report, _ = DailyReport.objects.update_or_create(
+            user=request.user, date=today, defaults=defaults
+        )
+        messages.success(request, '日報を保存しました')
+        return redirect('daily_report_form')
+
+    return render(request, 'reports/daily_report_form.html', {
+        'report': report,
+        'today': today,
+    })
+
+
+@trainee_required
+def daily_report_list_view(request):
+    reports = DailyReport.objects.filter(user=request.user).order_by('-date')
+    return render(request, 'reports/daily_report_list.html', {'reports': reports})

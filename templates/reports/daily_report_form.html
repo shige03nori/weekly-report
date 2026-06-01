@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}日報提出 - 週報システム{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0">日報（{{ today|date:"Y年m月d日" }}）</h4>
+  <a href="{% url 'daily_report_list' %}" class="btn btn-sm btn-outline-secondary">過去の日報 →</a>
+</div>
+
+{% if report %}
+  <p class="text-secondary small">提出済み。内容を編集して保存できます。</p>
+{% endif %}
+
+<form method="post">
+  {% csrf_token %}
+  <div class="mb-3">
+    <label class="form-label fw-bold">今日やったこと</label>
+    <textarea name="today_work" class="form-control bg-dark text-light border-secondary" rows="4">{{ report.today_work|default:'' }}</textarea>
+  </div>
+  <div class="mb-3">
+    <label class="form-label fw-bold">明日やる予定</label>
+    <textarea name="tomorrow_plan" class="form-control bg-dark text-light border-secondary" rows="3">{{ report.tomorrow_plan|default:'' }}</textarea>
+  </div>
+  <div class="mb-3">
+    <label class="form-label fw-bold">気づき・学び</label>
+    <textarea name="learning" class="form-control bg-dark text-light border-secondary" rows="3">{{ report.learning|default:'' }}</textarea>
+  </div>
+  <div class="mb-3">
+    <label class="form-label fw-bold">困っていること・相談したいこと</label>
+    <textarea name="concern" class="form-control bg-dark text-light border-secondary" rows="3">{{ report.concern|default:'' }}</textarea>
+  </div>
+  <div class="d-flex gap-2 form-submit-buttons">
+    <button type="submit" class="btn btn-primary">保存する</button>
+  </div>
+</form>
+{% endblock %}
