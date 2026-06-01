@@ -1,7 +1,8 @@
 import pytest
 from datetime import date
+from django.db import IntegrityError
 from django.contrib.auth import get_user_model
-from reports.models import WeeklyReport, QuestionSection, QuestionItem, Answer, Q1ProjectField
+from reports.models import WeeklyReport, QuestionSection, QuestionItem, Answer, Q1ProjectField, DailyReport
 
 User = get_user_model()
 
@@ -58,6 +59,36 @@ def test_q1_project_field(user):
 @pytest.mark.django_db
 def test_weekly_report_unique_per_user_week(user):
     WeeklyReport.objects.create(user=user, week_start=date(2026, 3, 2))
-    from django.db import IntegrityError
     with pytest.raises(IntegrityError):
         WeeklyReport.objects.create(user=user, week_start=date(2026, 3, 2))
+
+
+@pytest.mark.django_db
+def test_daily_report_is_read_default_false(user):
+    report = DailyReport.objects.create(
+        user=user, date=date(2026, 6, 1),
+        today_work='作業', tomorrow_plan='予定', learning='学び', concern='なし'
+    )
+    assert report.is_read is False
+
+
+@pytest.mark.django_db
+def test_daily_report_str(user):
+    report = DailyReport.objects.create(
+        user=user, date=date(2026, 6, 1),
+        today_work='作業', tomorrow_plan='予定', learning='学び', concern='なし'
+    )
+    assert str(report) == 'テスト - 2026-06-01'
+
+
+@pytest.mark.django_db
+def test_daily_report_unique_per_user_date(user):
+    DailyReport.objects.create(
+        user=user, date=date(2026, 6, 1),
+        today_work='作業', tomorrow_plan='予定', learning='学び', concern='なし'
+    )
+    with pytest.raises(IntegrityError):
+        DailyReport.objects.create(
+            user=user, date=date(2026, 6, 1),
+            today_work='別の作業', tomorrow_plan='予定', learning='学び', concern='なし'
+        )

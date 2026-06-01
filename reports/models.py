@@ -181,3 +181,28 @@ class OneOnOneAnswer(models.Model):
 
     def __str__(self):
         return f'{self.session} - {self.question.question_text[:20]}'
+
+
+class DailyReport(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='daily_reports',
+        verbose_name='ユーザー',
+    )
+    date = models.DateField(verbose_name='対象日')
+    today_work = models.TextField(blank=True, verbose_name='今日やったこと')
+    tomorrow_plan = models.TextField(blank=True, verbose_name='明日やる予定')
+    learning = models.TextField(blank=True, verbose_name='気づき・学び')
+    concern = models.TextField(blank=True, verbose_name='困っていること')
+    submitted_at = models.DateTimeField(auto_now_add=True, verbose_name='提出日時')
+    is_read = models.BooleanField(default=False, verbose_name='既読')
+
+    class Meta:
+        unique_together = ('user', 'date')
+        ordering = ['-date']
+        verbose_name = '日報'
+        verbose_name_plural = '日報'
+
+    def __str__(self):
+        return f'{self.user.name} - {self.date}'
