@@ -17,7 +17,7 @@
 
 {# Q1 #}
 <div class="card mb-4">
-  <div class="card-header bg-light fw-bold">Q1 現場について教えてください</div>
+  <div class="card-header bg-black text-primary fw-bold">Q1 現場について教えてください</div>
   <div class="card-body">
     <table class="table table-bordered mb-0 q1-table">
       <thead><tr><th style="width:30%">項目</th><th>回答</th></tr></thead>
@@ -33,7 +33,7 @@
 {# 動的Q #}
 {% for section in sections %}
 <div class="card mb-4">
-  <div class="card-header bg-light fw-bold">{{ section.title }}</div>
+  <div class="card-header bg-black text-primary fw-bold">{{ section.title }}</div>
   <div class="card-body">
     {% if section.section_type == 'radio_matrix' %}
       <div class="table-responsive">
