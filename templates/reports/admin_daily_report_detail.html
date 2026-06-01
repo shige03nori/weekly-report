@@ -1,0 +1,29 @@
+{% extends 'reports/admin_base.html' %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="mb-1">{{ trainee.name }} の日報</h4>
+    <small class="text-secondary">
+      {{ report.date|date:"Y-m-d" }} ／ 初回提出: {{ report.submitted_at|date:"Y-m-d H:i" }}
+    </small>
+  </div>
+  <a href="{% url 'admin_daily_report_member' user_id=trainee.id %}" class="btn btn-sm btn-outline-secondary">← 一覧</a>
+</div>
+
+<div class="mb-4">
+  <h6 class="text-warning">今日やったこと</h6>
+  <p class="text-light" style="white-space: pre-wrap;">{{ report.today_work|default:"（未記入）" }}</p>
+</div>
+<div class="mb-4">
+  <h6 class="text-warning">明日やる予定</h6>
+  <p class="text-light" style="white-space: pre-wrap;">{{ report.tomorrow_plan|default:"（未記入）" }}</p>
+</div>
+<div class="mb-4">
+  <h6 class="text-warning">気づき・学び</h6>
+  <p class="text-light" style="white-space: pre-wrap;">{{ report.learning|default:"（未記入）" }}</p>
+</div>
+<div class="mb-4">
+  <h6 class="text-warning">困っていること・相談したいこと</h6>
+  <p class="text-light" style="white-space: pre-wrap;">{{ report.concern|default:"（未記入）" }}</p>
+</div>
+{% endblock %}

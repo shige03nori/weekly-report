@@ -89,3 +89,52 @@ def test_daily_report_list_requires_trainee(client, regular_user):
     client.login(username='user@test.com', password='pass')
     response = client.get(reverse('daily_report_list'))
     assert response.status_code == 403
+
+
+# --- 管理者ビュー ---
+
+def test_admin_daily_report_list_requires_admin(client, trainee):
+    client.login(username='trainee@test.com', password='pass')
+    response = client.get(reverse('admin_daily_report_list'))
+    assert response.status_code == 403
+
+
+def test_admin_daily_report_list_shows_trainees(client, admin_user, trainee):
+    client.login(username='admin@test.com', password='pass')
+    response = client.get(reverse('admin_daily_report_list'))
+    assert response.status_code == 200
+    assert '研修生' in response.content.decode()
+
+
+def test_admin_daily_report_member_view(client, admin_user, trainee):
+    client.login(username='admin@test.com', password='pass')
+    response = client.get(reverse('admin_daily_report_member', args=[trainee.id]))
+    assert response.status_code == 200
+    assert '研修生' in response.content.decode()
+
+
+def test_admin_daily_report_detail_marks_as_read(client, admin_user, trainee):
+    report = DailyReport.objects.create(
+        user=trainee, date=date(2026, 6, 1),
+        today_work='作業', tomorrow_plan='予定', learning='学び', concern='なし'
+    )
+    assert report.is_read is False
+    client.login(username='admin@test.com', password='pass')
+    response = client.get(
+        reverse('admin_daily_report_detail', args=[trainee.id, report.id])
+    )
+    assert response.status_code == 200
+    report.refresh_from_db()
+    assert report.is_read is True
+
+
+def test_admin_daily_report_detail_404_for_wrong_user(client, admin_user, trainee, regular_user):
+    report = DailyReport.objects.create(
+        user=trainee, date=date(2026, 6, 1),
+        today_work='作業', tomorrow_plan='予定', learning='学び', concern='なし'
+    )
+    client.login(username='admin@test.com', password='pass')
+    response = client.get(
+        reverse('admin_daily_report_detail', args=[regular_user.id, report.id])
+    )
+    assert response.status_code == 404

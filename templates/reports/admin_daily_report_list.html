@@ -1,0 +1,41 @@
+{% extends 'reports/admin_base.html' %}
+{% block admin_content %}
+<h4 class="mb-4">日報管理</h4>
+
+<table class="table table-hover">
+  <thead>
+    <tr>
+      <th>研修生</th>
+      <th>部署</th>
+      <th>今日の提出</th>
+      <th>未読件数</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in trainees_data %}
+    <tr>
+      <td>
+        <a href="{% url 'admin_daily_report_member' user_id=item.user.id %}">{{ item.user.name }}</a>
+      </td>
+      <td class="text-secondary">{{ item.user.department|default:"—" }}</td>
+      <td>
+        {% if item.submitted_today %}
+          <span class="badge bg-success">提出済み</span>
+        {% else %}
+          <span class="text-danger small">未提出</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if item.unread_count %}
+          <span class="badge bg-warning text-dark">{{ item.unread_count }}件</span>
+        {% else %}
+          <span class="text-secondary">—</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4" class="text-secondary">研修中のメンバーはいません</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

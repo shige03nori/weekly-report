@@ -3,8 +3,8 @@ from functools import wraps
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.http import HttpResponseForbidden
-from django.shortcuts import redirect, render
-from .models import WeeklyReport, QuestionSection, Q1FieldTemplate
+from django.shortcuts import get_object_or_404, redirect, render
+from .models import WeeklyReport, QuestionSection, Q1FieldTemplate, DailyReport
 from .utils import get_week_start, today as get_today
 
 User = get_user_model()
@@ -424,4 +424,46 @@ def admin_oneone_detail_view(request, session_id):
     return render(request, 'reports/admin_oneone_detail.html', {
         'session': session,
         'sections': sections,
+    })
+
+
+@admin_required
+def admin_daily_report_list_view(request):
+    trainees = User.objects.filter(is_trainee=True, is_active=True).order_by('name')
+    today = get_today()
+    trainees_data = []
+    for trainee in trainees:
+        submitted_today = DailyReport.objects.filter(user=trainee, date=today).exists()
+        unread_count = DailyReport.objects.filter(user=trainee, is_read=False).count()
+        trainees_data.append({
+            'user': trainee,
+            'submitted_today': submitted_today,
+            'unread_count': unread_count,
+        })
+    return render(request, 'reports/admin_daily_report_list.html', {
+        'trainees_data': trainees_data,
+        'today': today,
+    })
+
+
+@admin_required
+def admin_daily_report_member_view(request, user_id):
+    trainee = get_object_or_404(User, id=user_id, is_trainee=True)
+    reports = DailyReport.objects.filter(user=trainee).order_by('-date')
+    return render(request, 'reports/admin_daily_report_member.html', {
+        'trainee': trainee,
+        'reports': reports,
+    })
+
+
+@admin_required
+def admin_daily_report_detail_view(request, user_id, pk):
+    trainee = get_object_or_404(User, id=user_id, is_trainee=True)
+    report = get_object_or_404(DailyReport, id=pk, user=trainee)
+    if not report.is_read:
+        report.is_read = True
+        report.save(update_fields=['is_read'])
+    return render(request, 'reports/admin_daily_report_detail.html', {
+        'trainee': trainee,
+        'report': report,
     })

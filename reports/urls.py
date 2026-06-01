@@ -26,4 +26,8 @@ urlpatterns = [
     # メンバー向け日報
     path('daily/', views.daily_report_form_view, name='daily_report_form'),
     path('daily/history/', views.daily_report_list_view, name='daily_report_list'),
+    # 管理者向け日報
+    path('mgmt/daily/', views_admin.admin_daily_report_list_view, name='admin_daily_report_list'),
+    path('mgmt/daily/<int:user_id>/', views_admin.admin_daily_report_member_view, name='admin_daily_report_member'),
+    path('mgmt/daily/<int:user_id>/<int:pk>/', views_admin.admin_daily_report_detail_view, name='admin_daily_report_detail'),
 ]
