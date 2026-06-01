@@ -19,7 +19,7 @@ class UserCreateForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ['email', 'name', 'department', 'is_admin', 'password']
+        fields = ['email', 'name', 'department', 'is_admin', 'is_trainee', 'password']
 
     def save(self, commit=True):
         user = super().save(commit=False)
@@ -32,7 +32,7 @@ class UserCreateForm(forms.ModelForm):
 class UserEditForm(forms.ModelForm):
     class Meta:
         model = User
-        fields = ['email', 'name', 'department', 'is_admin']
+        fields = ['email', 'name', 'department', 'is_admin', 'is_trainee']
 
 
 class OneOnOneSessionForm(forms.ModelForm):

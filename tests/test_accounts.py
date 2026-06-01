@@ -37,3 +37,19 @@ def test_user_str():
         name='テスト',
     )
     assert str(user) == 'テスト (test@example.com)'
+
+
+@pytest.mark.django_db
+def test_user_is_trainee_default_false():
+    user = User.objects.create_user(
+        email='trainee@example.com', password='pass', name='研修生'
+    )
+    assert user.is_trainee is False
+
+
+@pytest.mark.django_db
+def test_user_is_trainee_can_be_set():
+    user = User.objects.create_user(
+        email='trainee@example.com', password='pass', name='研修生', is_trainee=True
+    )
+    assert user.is_trainee is True
