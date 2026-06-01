@@ -6,6 +6,8 @@ from reports.models import DailyReport
 
 User = get_user_model()
 
+pytestmark = pytest.mark.django_db
+
 
 @pytest.fixture
 def trainee(db):

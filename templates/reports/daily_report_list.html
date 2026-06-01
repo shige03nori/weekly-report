@@ -7,22 +7,31 @@
 </div>
 
 {% if reports %}
-  <table class="table table-hover">
-    <thead>
-      <tr>
-        <th>日付</th>
-        <th>今日やったこと（抜粋）</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for report in reports %}
-      <tr>
-        <td class="text-nowrap">{{ report.date|date:"Y-m-d" }}</td>
-        <td class="text-secondary">{{ report.today_work|truncatechars:60 }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  {% for report in reports %}
+  <div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span class="fw-bold">{{ report.date|date:"Y-m-d" }}</span>
+    </div>
+    <div class="card-body">
+      <div class="mb-2">
+        <span class="text-warning small fw-bold">今日やったこと</span>
+        <p class="mb-1" style="white-space: pre-wrap;">{{ report.today_work|default:"（未記入）" }}</p>
+      </div>
+      <div class="mb-2">
+        <span class="text-warning small fw-bold">明日やる予定</span>
+        <p class="mb-1" style="white-space: pre-wrap;">{{ report.tomorrow_plan|default:"（未記入）" }}</p>
+      </div>
+      <div class="mb-2">
+        <span class="text-warning small fw-bold">気づき・学び</span>
+        <p class="mb-1" style="white-space: pre-wrap;">{{ report.learning|default:"（未記入）" }}</p>
+      </div>
+      <div>
+        <span class="text-warning small fw-bold">困っていること・相談したいこと</span>
+        <p class="mb-0" style="white-space: pre-wrap;">{{ report.concern|default:"（未記入）" }}</p>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
 {% else %}
   <p class="text-secondary">まだ日報はありません。</p>
 {% endif %}
