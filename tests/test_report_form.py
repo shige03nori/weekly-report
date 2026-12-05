@@ -17,6 +17,13 @@ def user(db):
 
 
 @pytest.fixture
+def fixed_today(monkeypatch):
+    """2026-03-02の週が編集可能になるよう「今日」を固定する"""
+    import reports.utils as utils
+    monkeypatch.setattr(utils, 'today', lambda: date(2026, 3, 6))
+
+
+@pytest.fixture
 def q1_templates(db):
     Q1FieldTemplate.objects.create(label='プロジェクト名', order=1)
     Q1FieldTemplate.objects.create(label='商流', order=2)
@@ -71,7 +78,7 @@ def test_report_form_requires_login(client):
 
 
 @pytest.mark.django_db
-def test_report_submit(client, user, q1_templates, section):
+def test_report_submit(client, user, q1_templates, section, fixed_today):
     client.login(username='u@test.com', password='pass')
     item = section.items.first()
     data = {
@@ -88,7 +95,7 @@ def test_report_submit(client, user, q1_templates, section):
 
 
 @pytest.mark.django_db
-def test_report_draft_save(client, user, q1_templates, section):
+def test_report_draft_save(client, user, q1_templates, section, fixed_today):
     client.login(username='u@test.com', password='pass')
     data = {
         'q1_プロジェクト名': '下書きプロジェクト',
