@@ -10,7 +10,7 @@
 {% endif %}
 
 <div class="table-responsive">
-<table class="table table-striped align-middle">
+<table class="table table-striped align-middle text-nowrap">
   <thead><tr><th>氏名</th><th>メールアドレス</th><th>部署</th><th>管理者</th><th>研修中</th><th>操作</th></tr></thead>
   <tbody>
   {% for u in users %}
@@ -71,16 +71,58 @@ function toggleEdit(id) {
 }
 </script>
 
-<h5 class="mt-4">新しいユーザーを作成</h5>
-<form method="post">
-  {% csrf_token %}
-  {% for field in form %}
-    <div class="mb-3">
-      <label class="form-label">{{ field.label }}</label>
-      {{ field }}
-      {% if field.errors %}<div class="text-danger">{{ field.errors }}</div>{% endif %}
+<h3 class="fx-head">新しいユーザーを作成</h3>
+<p class="fx-sub">入力すると、右に作成されるアカウントとできることが表示されます。</p>
+<div class="fx-split" data-fx="user">
+  <form method="post" class="fx-card form" novalidate>
+    {% csrf_token %}
+    {% if form.errors %}<div class="alert alert-danger">入力内容を確認してください。</div>{% endif %}
+    <div class="fx-stack">
+      <div>
+        <label class="fx-l" for="id_name">氏名</label>
+        <input class="fx-in" id="id_name" name="name" maxlength="100" required value="{{ form.name.value|default:'' }}" placeholder="例：鈴木 一郎">
+        {% if form.name.errors %}<div class="fx-err">{{ form.name.errors.0 }}</div>{% endif %}
+      </div>
+      <div>
+        <label class="fx-l" for="id_email">メールアドレス</label>
+        <input class="fx-in" id="id_email" type="email" name="email" required value="{{ form.email.value|default:'' }}" placeholder="user@example.com" autocomplete="off">
+        <div class="fx-hint">ログインIDとして使います</div>
+        {% if form.email.errors %}<div class="fx-err">{{ form.email.errors.0 }}</div>{% endif %}
+      </div>
+      <div>
+        <label class="fx-l" for="id_department">部署</label>
+        <input class="fx-in" id="id_department" name="department" maxlength="100" value="{{ form.department.value|default:'' }}" placeholder="例：開発1部">
+        {% if form.department.errors %}<div class="fx-err">{{ form.department.errors.0 }}</div>{% endif %}
+      </div>
+      <div>
+        <label class="fx-l" for="id_password">初期パスワード</label>
+        <div class="fx-pw"><input class="fx-in" id="id_password" type="password" name="password" required autocomplete="new-password"><button type="button">表示</button></div>
+        <div class="fx-hint">初回ログイン後に、本人が変更できます。</div>
+        {% if form.password.errors %}<div class="fx-err">{{ form.password.errors.0 }}</div>{% endif %}
+      </div>
+      <label class="fx-sw"><span><b>管理者</b><span class="d">管理者画面（提出状況・ユーザー管理など）を使えます</span></span>
+        <span class="fx-tg"><input type="checkbox" name="is_admin" {% if form.is_admin.value %}checked{% endif %}><i></i></span></label>
+      <label class="fx-sw"><span><b>研修中</b><span class="d">日報の入力メニューが表示されます</span></span>
+        <span class="fx-tg"><input type="checkbox" name="is_trainee" {% if form.is_trainee.value %}checked{% endif %}><i></i></span></label>
     </div>
-  {% endfor %}
-  <button type="submit" class="btn btn-success">作成</button>
-</form>
+    <div class="fx-foot"><button type="submit" class="btn btn-primary">ユーザーを作成</button></div>
+  </form>
+  <div>
+    <p class="fx-pvl">作成されるアカウント</p>
+    <div class="fx-card">
+      <div style="display:flex;gap:12px;align-items:center">
+        <div class="fx-avatar pv-av">？</div>
+        <div><b class="pv-name">（氏名未入力）</b><br><span class="fx-hint pv-sub"></span></div>
+      </div>
+      <ul class="fx-perm">
+        <li>週報を入力・閲覧できる</li>
+        <li>1on1 の記録を見られる</li>
+        <li class="no">日報を入力する（研修中のみ）</li>
+        <li class="no">管理者画面を使う（管理者のみ）</li>
+      </ul>
+    </div>
+  </div>
+</div>
 {% endblock %}
+{% block extra_head %}{% include 'partials/admin_form_css.html' %}{% endblock %}
+{% block extra_js %}{% include 'partials/admin_form_js.html' %}{% endblock %}

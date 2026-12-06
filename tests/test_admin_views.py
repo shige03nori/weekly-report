@@ -77,3 +77,31 @@ def test_admin_summary_starts_from_join_week(client, admin_user, regular_user, m
     row = _summary_row(client.get(reverse('admin_summary')), '一般ユーザー')
     assert row['submitted'] == 0
     assert row['not_submitted'] == 2
+
+
+def test_admin_add_section_valid_and_invalid(client, admin_user):
+    from reports.models import QuestionSection
+    client.login(username='admin@test.com', password='pass')
+    url = reverse('admin_questions')
+    r = client.post(url, {'action': 'add_section', 'title': '', 'section_type': 'free_text',
+                          'scale_labels': '[]', 'order': '1', 'is_active': 'on'})
+    assert r.status_code == 200                       # エラー表示で同じ画面に戻る
+    assert 'fx-err' in r.content.decode()
+    assert QuestionSection.objects.count() == 0
+    r = client.post(url, {'action': 'add_section', 'title': '新セクション', 'section_type': 'select',
+                          'scale_labels': '["はい", "いいえ"]', 'order': '1', 'is_active': 'on'})
+    assert r.status_code == 302
+    s = QuestionSection.objects.get()
+    assert s.scale_labels == ['はい', 'いいえ'] and s.is_active
+
+
+def test_admin_create_user_form(client, admin_user):
+    client.login(username='admin@test.com', password='pass')
+    url = reverse('admin_users')
+    r = client.post(url, {'name': '新人', 'email': 'new@test.com', 'department': '開発1部',
+                          'password': 'pw12345678', 'is_trainee': 'on'})
+    assert r.status_code == 302
+    u = User.objects.get(email='new@test.com')
+    assert u.is_trainee and not u.is_admin and u.check_password('pw12345678')
+    r = client.post(url, {'name': '', 'email': 'bad', 'password': ''})
+    assert r.status_code == 200 and 'fx-err' in r.content.decode()

@@ -132,28 +132,34 @@ def admin_report_view(request, user_id, week_start_str):
 
 @admin_required
 def admin_questions_view(request):
+    from .forms_admin import QuestionSectionForm
+    form = None
     if request.method == 'POST':
-        from .forms_admin import QuestionSectionForm
         action = request.POST.get('action')
         if action == 'add_section':
             form = QuestionSectionForm(request.POST)
             if form.is_valid():
                 form.save()
-        elif action == 'toggle_active':
-            section_id = request.POST.get('section_id')
-            section = QuestionSection.objects.get(id=section_id)
-            section.is_active = not section.is_active
-            section.save()
-        elif action == 'reorder':
-            for key, val in request.POST.items():
-                if key.startswith('order_'):
-                    sid = key.replace('order_', '')
-                    QuestionSection.objects.filter(id=sid).update(order=int(val))
-        return redirect('admin_questions')
+                messages.success(request, 'セクションを追加しました')
+                return redirect('admin_questions')
+            # 不正な入力は、エラーを表示して同じ画面に戻す
+        else:
+            if action == 'toggle_active':
+                section_id = request.POST.get('section_id')
+                section = QuestionSection.objects.get(id=section_id)
+                section.is_active = not section.is_active
+                section.save()
+            elif action == 'reorder':
+                for key, val in request.POST.items():
+                    if key.startswith('order_'):
+                        sid = key.replace('order_', '')
+                        QuestionSection.objects.filter(id=sid).update(order=int(val))
+            return redirect('admin_questions')
 
-    from .forms_admin import QuestionSectionForm
     sections = QuestionSection.objects.all().order_by('order')
-    form = QuestionSectionForm()
+    if form is None:
+        last = sections.last()
+        form = QuestionSectionForm(initial={'order': (last.order + 1) if last else 1})
     q1_templates = Q1FieldTemplate.objects.all().order_by('order')
     return render(request, 'reports/admin_questions.html', {
         'sections': sections,

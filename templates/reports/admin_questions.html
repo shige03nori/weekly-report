@@ -45,16 +45,80 @@
   <button type="submit" class="btn btn-primary mt-2">順序を保存</button>
 </form>
 
-<h5 class="mt-4">新しいセクションを追加</h5>
-<form method="post">
-  {% csrf_token %}
-  <input type="hidden" name="action" value="add_section">
-  {% for field in form %}
-    <div class="mb-3">
-      <label class="form-label">{{ field.label }}</label>
-      {{ field }}
+<h3 class="fx-head">新しいセクションを追加</h3>
+<p class="fx-sub">入力すると、右に回答画面での見え方が表示されます。</p>
+<div class="fx-split" data-fx="section">
+  <form method="post" class="fx-card form" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add_section">
+    {% if form.errors %}<div class="alert alert-danger">入力内容を確認してください。</div>{% endif %}
+    <div class="fx-steps">
+      <div class="fx-stp">
+        <h4>タイプを選ぶ</h4>
+        {% with ty=form.section_type.value|default:'radio_matrix' %}
+        <div class="fx-types" role="radiogroup" aria-label="タイプ">
+          <label class="fx-ty"><input type="radio" name="section_type" value="radio_matrix" {% if ty == 'radio_matrix' %}checked{% endif %}>
+            <div class="mini"><i style="width:34px;height:8px"></i><i style="width:10px;height:10px;border-radius:50%"></i><i style="width:10px;height:10px;border-radius:50%"></i><i style="width:10px;height:10px;border-radius:50%"></i></div>
+            <b>ラジオマトリクス</b><small>項目ごとに段階で答える</small></label>
+          <label class="fx-ty"><input type="radio" name="section_type" value="free_text" {% if ty == 'free_text' %}checked{% endif %}>
+            <div class="mini"><i style="width:100%;height:24px"></i></div>
+            <b>自由記述</b><small>文章で自由に答える</small></label>
+          <label class="fx-ty"><input type="radio" name="section_type" value="select" {% if ty == 'select' %}checked{% endif %}>
+            <div class="mini"><i style="width:70%;height:20px"></i><i style="width:14px;height:20px"></i></div>
+            <b>選択式</b><small>プルダウンから1つ選ぶ</small></label>
+        </div>
+        {% endwith %}
+        {% if form.section_type.errors %}<div class="fx-err">{{ form.section_type.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="fx-stp">
+        <h4>内容を入力する</h4>
+        <div class="fx-stack">
+          <div>
+            <label class="fx-l" for="id_title">タイトル</label>
+            <input class="fx-in" id="id_title" name="title" maxlength="200" required value="{{ form.title.value|default:'' }}" placeholder="例：今週の状況">
+            {% if form.title.errors %}<div class="fx-err">{{ form.title.errors.0 }}</div>{% endif %}
+          </div>
+          <div data-for="radio_matrix select">
+            <span class="fx-l">選択肢</span>
+            <textarea class="fx-in" name="scale_labels" rows="3" aria-label="選択肢（JSON）" placeholder='["選択肢1", "選択肢2"]'>{{ form.scale_labels.value|default:'[]' }}</textarea>
+            <div class="fx-hint">Enter で追加、× で削除。保存時に自動で変換されます。</div>
+            {% if form.scale_labels.errors %}<div class="fx-err">{{ form.scale_labels.errors.0 }}</div>{% endif %}
+          </div>
+          <div data-for="free_text" hidden>
+            <label class="fx-l" for="id_placeholder">入力欄のヒント（任意）</label>
+            <input class="fx-in" id="id_placeholder" name="placeholder" maxlength="200" value="{{ form.placeholder.value|default:'' }}" placeholder="例：今週あったことを書いてください">
+          </div>
+        </div>
+      </div>
+      <div class="fx-stp">
+        <h4>公開設定</h4>
+        <div class="fx-two">
+          <div>
+            <label class="fx-l" for="id_order">表示順</label>
+            <input class="fx-in" id="id_order" type="number" name="order" value="{{ form.order.value|default:0 }}">
+            <div class="fx-hint">小さい順に並びます</div>
+            {% if form.order.errors %}<div class="fx-err">{{ form.order.errors.0 }}</div>{% endif %}
+          </div>
+          <div>
+            <span class="fx-l">公開</span>
+            <label class="fx-sw" style="padding:8px 12px"><b style="font-size:.84rem">有効にする</b>
+              <span class="fx-tg"><input type="checkbox" name="is_active" {% if form.is_active.value %}checked{% endif %}><i></i></span></label>
+          </div>
+        </div>
+      </div>
     </div>
-  {% endfor %}
-  <button type="submit" class="btn btn-success">追加</button>
-</form>
+    <div class="fx-foot"><button type="submit" class="btn btn-primary">セクションを追加</button></div>
+  </form>
+  <div>
+    <p class="fx-pvl">回答画面での見え方</p>
+    <div class="fx-pv"><div class="q"><header class="pv-title">（タイトル未入力）</header><div class="b">
+      <div data-pvt="radio_matrix"><div style="font-size:.84rem;font-weight:700;margin-bottom:6px">項目の例</div><div class="pv-pills"></div></div>
+      <div data-pvt="free_text" hidden><textarea class="fx-in pv-ph" rows="3" readonly aria-label="プレビュー"></textarea></div>
+      <div data-pvt="select" hidden><select class="fx-in pv-sel" disabled aria-label="プレビュー"></select></div>
+    </div></div></div>
+    <p class="fx-hint">ラジオマトリクスの「項目」は、追加後に設定します。</p>
+  </div>
+</div>
 {% endblock %}
+{% block extra_head %}{% include 'partials/admin_form_css.html' %}{% endblock %}
+{% block extra_js %}{% include 'partials/admin_form_js.html' %}{% endblock %}

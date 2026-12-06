@@ -1,0 +1,98 @@
+<script>
+/* 管理フォーム共通: 選択肢チップ・タイプ切替・ライブプレビュー・パスワード表示・権限一覧 */
+(function () {
+  document.querySelectorAll('.fx-pw button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = b.parentNode.querySelector('input');
+      i.type = i.type === 'password' ? 'text' : 'password';
+      b.textContent = i.type === 'password' ? '表示' : '隠す';
+    });
+  });
+
+  var root = document.querySelector('[data-fx="section"]');
+  if (root) {
+    var ta = root.querySelector('textarea[name=scale_labels]');
+    var chips = document.createElement('div');
+    chips.className = 'fx-chips';
+    var inp = document.createElement('input');
+    inp.placeholder = '入力して Enter で追加';
+    inp.setAttribute('aria-label', '選択肢を追加');
+    chips.appendChild(inp);
+    ta.hidden = true;
+    ta.parentNode.insertBefore(chips, ta);
+    var labels = [];
+    try { labels = JSON.parse(ta.value || '[]'); } catch (e) { labels = []; }
+    if (!Array.isArray(labels)) labels = [];
+
+    function draw() {
+      chips.querySelectorAll('.fx-chip').forEach(function (c) { c.remove(); });
+      labels.forEach(function (t, n) {
+        var c = document.createElement('span'); c.className = 'fx-chip';
+        var s = document.createElement('span'); s.textContent = t;
+        var x = document.createElement('button'); x.type = 'button'; x.textContent = '×';
+        x.setAttribute('aria-label', t + ' を削除');
+        x.onclick = function () { labels.splice(n, 1); draw(); render(); };
+        c.appendChild(s); c.appendChild(x); chips.insertBefore(c, inp);
+      });
+    }
+    function add() {
+      var v = inp.value.trim();
+      if (v && labels.indexOf(v) < 0) labels.push(v);
+      inp.value = ''; draw(); render();
+    }
+    inp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ',' || e.key === '、') {
+        if (e.isComposing) return;
+        e.preventDefault(); add();
+      } else if (e.key === 'Backspace' && !inp.value && labels.length) {
+        labels.pop(); draw(); render();
+      }
+    });
+    inp.addEventListener('blur', function () { if (inp.value.trim()) add(); });
+    chips.addEventListener('click', function () { inp.focus(); });
+
+    function type() { var r = root.querySelector('input[name=section_type]:checked'); return r ? r.value : 'radio_matrix'; }
+    function render() {
+      var ty = type();
+      root.querySelectorAll('[data-for]').forEach(function (e) { e.hidden = e.dataset.for.split(' ').indexOf(ty) < 0; });
+      root.querySelectorAll('[data-pvt]').forEach(function (e) { e.hidden = e.dataset.pvt !== ty; });
+      var t = root.querySelector('[name=title]').value.trim();
+      root.querySelector('.pv-title').textContent = t || '（タイトル未入力）';
+      root.querySelectorAll('.pv-pills').forEach(function (p) {
+        p.innerHTML = '';
+        (labels.length ? labels : ['（選択肢）']).forEach(function (l) {
+          var i = document.createElement('span'); i.className = 'fx-pill'; i.textContent = l; p.appendChild(i);
+        });
+      });
+      var sel = root.querySelector('.pv-sel');
+      sel.innerHTML = '<option>選択してください</option>';
+      labels.forEach(function (l) { var o = document.createElement('option'); o.textContent = l; sel.appendChild(o); });
+      root.querySelector('.pv-ph').placeholder = root.querySelector('[name=placeholder]').value;
+    }
+    root.addEventListener('input', render);
+    root.addEventListener('change', render);
+    root.querySelector('form').addEventListener('submit', function () {
+      if (inp.value.trim()) add();
+      ta.value = JSON.stringify(type() === 'free_text' ? [] : labels);
+    });
+    draw(); render();
+  }
+
+  var u = document.querySelector('[data-fx="user"]');
+  if (u) {
+    function upd() {
+      var n = u.querySelector('[name=name]').value.trim();
+      u.querySelector('.pv-name').textContent = n || '（氏名未入力）';
+      u.querySelector('.pv-av').textContent = n ? n.charAt(0) : '？';
+      var e = u.querySelector('[name=email]').value.trim(), d = u.querySelector('[name=department]').value.trim();
+      u.querySelector('.pv-sub').textContent = [e || '（メールアドレス未入力）', d].filter(Boolean).join(' ・ ');
+      var li = u.querySelectorAll('.fx-perm li');
+      li[2].className = u.querySelector('[name=is_trainee]').checked ? '' : 'no';
+      li[3].className = u.querySelector('[name=is_admin]').checked ? '' : 'no';
+    }
+    u.addEventListener('input', upd);
+    u.addEventListener('change', upd);
+    upd();
+  }
+})();
+</script>
