@@ -1,0 +1,5 @@
+{% with name=request.resolver_match.url_name %}
+<a href="{% url 'home' %}" class="{% if name == 'home' or name == 'report_form' or name == 'report_readonly' %}on{% endif %}">ホーム</a>
+<a href="{% url 'oneone_member_list' %}" class="{% if name == 'oneone_member_list' or name == 'oneone_member_detail' %}on{% endif %}">1on1</a>
+{% if user.is_trainee %}<a href="{% url 'daily_report_form' %}" class="{% if name == 'daily_report_form' or name == 'daily_report_list' %}on{% endif %}">日報</a>{% endif %}
+{% endwith %}

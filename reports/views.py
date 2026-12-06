@@ -41,6 +41,9 @@ def home_view(request):
     )
 
     current_week = get_week_start(today)
+    current_week_submitted = WeeklyReport.objects.filter(
+        user=request.user, week_start=current_week, submitted_at__isnull=False,
+    ).exists()
 
     weeks_data = []
     for ws in weeks:
@@ -74,6 +77,8 @@ def home_view(request):
         'next_year': next_year,
         'next_month': next_month,
         'current_week': current_week,
+        'current_week_end': current_week + timedelta(days=6),
+        'current_week_submitted': current_week_submitted,
     })
 
 

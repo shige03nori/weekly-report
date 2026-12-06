@@ -14,19 +14,19 @@
   {% csrf_token %}
   <div class="mb-3">
     <label class="form-label fw-bold">今日やったこと</label>
-    <textarea name="today_work" class="form-control bg-dark text-light border-secondary" rows="4">{{ report.today_work|default:'' }}</textarea>
+    <textarea name="today_work" class="form-control" rows="4">{{ report.today_work|default:'' }}</textarea>
   </div>
   <div class="mb-3">
     <label class="form-label fw-bold">明日やる予定</label>
-    <textarea name="tomorrow_plan" class="form-control bg-dark text-light border-secondary" rows="3">{{ report.tomorrow_plan|default:'' }}</textarea>
+    <textarea name="tomorrow_plan" class="form-control" rows="3">{{ report.tomorrow_plan|default:'' }}</textarea>
   </div>
   <div class="mb-3">
     <label class="form-label fw-bold">気づき・学び</label>
-    <textarea name="learning" class="form-control bg-dark text-light border-secondary" rows="3">{{ report.learning|default:'' }}</textarea>
+    <textarea name="learning" class="form-control" rows="3">{{ report.learning|default:'' }}</textarea>
   </div>
   <div class="mb-3">
     <label class="form-label fw-bold">困っていること・相談したいこと</label>
-    <textarea name="concern" class="form-control bg-dark text-light border-secondary" rows="3">{{ report.concern|default:'' }}</textarea>
+    <textarea name="concern" class="form-control" rows="3">{{ report.concern|default:'' }}</textarea>
   </div>
   <div class="d-flex gap-2 form-submit-buttons">
     <button type="submit" class="btn btn-primary">保存する</button>

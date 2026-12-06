@@ -1,72 +1,69 @@
 {% extends 'base.html' %}
 {% load report_tags %}
 {% block title %}週報入力 - {{ week_start }}{% endblock %}
-{% block extra_head %}{% endblock %}
 {% block content %}
-<div class="d-flex align-items-center mb-3 gap-3">
-  <h3 class="mb-0">週報 {{ week_start }} 〜</h3>
-  <a href="/" class="btn btn-outline-secondary btn-sm">← カレンダーに戻る</a>
+<div class="page-head">
+  <h3>週報 {{ week_start }} 〜</h3>
+  <a href="/" class="btn btn-outline-secondary btn-sm">カレンダーに戻る</a>
 </div>
 
 {% if not editable %}
   <div class="alert alert-warning">この週は編集できません（提出期限を過ぎています）</div>
 {% endif %}
 
-<form method="post">
+<form method="post" id="report-form" data-editable="{% if editable %}1{% else %}0{% endif %}">
   {% csrf_token %}
 
   {# Q1: プロジェクト情報 #}
-  <div class="card mb-4" style="border-color:#fff;">
-    <div class="card-header fw-bold" style="background:#000; color:#fff; border-color:#fff;">Q1 現場について教えてください</div>
+  <div class="card mb-4 q">
+    <div class="card-header">Q1 現場について教えてください</div>
     <div class="card-body">
-      <table class="table table-bordered mb-0 q1-table">
-        <thead><tr><th style="width:30%">項目</th><th>回答</th></tr></thead>
-        <tbody>
-        {% for t in q1_templates %}
-          <tr>
-            <td class="fw-bold align-middle">{{ t.label }}</td>
-            <td>
-              {% if editable %}
-                <input type="text" name="q1_{{ t.label }}" class="form-control"
-                       value="{{ q1_defaults|get_item:t.label }}">
-              {% else %}
-                {{ q1_defaults|get_item:t.label }}
-              {% endif %}
-            </td>
-          </tr>
-        {% endfor %}
-        </tbody>
-      </table>
+      <div class="q1-grid">
+      {% for t in q1_templates %}
+        <div class="mb-3">
+          <label class="form-label" for="q1_{{ forloop.counter }}">{{ t.label }}</label>
+          {% if editable %}
+            <input type="text" id="q1_{{ forloop.counter }}" name="q1_{{ t.label }}" class="form-control"
+                   value="{{ q1_defaults|get_item:t.label }}">
+          {% else %}
+            <p class="answer">{{ q1_defaults|get_item:t.label|default:"—" }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+      </div>
     </div>
   </div>
 
   {# 動的Qセクション #}
   {% for section in sections %}
-  <div class="card mb-4" style="border-color:#fff;">
-    <div class="card-header fw-bold" style="background:#000; color:#fff; border-color:#fff;">{{ section.title }}</div>
+  <div class="card mb-4 q">
+    <div class="card-header">{{ section.title }}</div>
     <div class="card-body">
       {% if section.section_type == 'radio_matrix' %}
-        <div class="table-responsive">
-        <table class="table table-bordered mb-0 radio-matrix-table">
+        <div class="table-responsive" style="border:0;margin:0;">
+        <table class="table mb-0 matrix">
           <thead>
             <tr>
               <th>項目</th>
               {% for label in section.scale_labels %}
-                <th class="text-center">{{ label }}</th>
+                <th>{{ label }}</th>
               {% endfor %}
             </tr>
           </thead>
           <tbody>
           {% for item in section.items.all %}
             <tr>
-              <td class="align-middle">{{ item.label }}</td>
+              <th scope="row">{{ item.label }}</th>
               {% with section_answers=current_answers|get_item:section.id %}
               {% for label in section.scale_labels %}
-                <td class="text-center align-middle">
+                <td data-l="{{ label }}" class="align-middle">
                   {% if editable %}
-                    <input type="radio" name="answer_{{ section.id }}_{{ item.id }}"
-                           value="{{ label }}"
-                           {% if section_answers|get_item:item.id == label %}checked{% endif %}>
+                    <label class="opt">
+                      <input type="radio" name="answer_{{ section.id }}_{{ item.id }}"
+                             value="{{ label }}" aria-label="{{ item.label }}：{{ label }}"
+                             {% if section_answers|get_item:item.id == label %}checked{% endif %}>
+                      <span>{{ label }}</span>
+                    </label>
                   {% else %}
                     {% if section_answers|get_item:item.id == label %}
                       <span class="text-success fw-bold">○</span>
@@ -82,7 +79,7 @@
         </div>
       {% elif section.section_type == 'select' %}
         {% with section_answers=current_answers|get_item:section.id %}
-        <select name="answer_{{ section.id }}" class="form-select" {% if not editable %}disabled{% endif %}>
+        <select name="answer_{{ section.id }}" class="form-select" aria-label="{{ section.title }}" {% if not editable %}disabled{% endif %}>
           <option value="">選択してください</option>
           {% for label in section.scale_labels %}
             <option value="{{ label }}"
@@ -94,7 +91,7 @@
         {% endwith %}
       {% else %}
         {% with section_answers=current_answers|get_item:section.id %}
-        <textarea name="answer_{{ section.id }}" class="form-control" rows="3"
+        <textarea name="answer_{{ section.id }}" class="form-control" rows="3" aria-label="{{ section.title }}"
                   placeholder="{{ section.placeholder }}"
                   {% if not editable %}readonly{% endif %}>{{ section_answers|get_item:None }}</textarea>
         {% endwith %}
@@ -104,10 +101,49 @@
   {% endfor %}
 
   {% if editable %}
-  <div class="d-flex gap-2 mb-4 form-submit-buttons">
+  <div class="step-nav" hidden></div>
+  <div class="submit-bar">
     <button type="submit" name="action" value="draft" class="btn btn-outline-secondary">下書き保存</button>
     <button type="submit" name="action" value="submit" class="btn btn-primary">提出する</button>
   </div>
   {% endif %}
 </form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* 編集できる週は、質問を1問ずつ表示する（「まとめて表示」で全問表示に切り替え） */
+(function () {
+  var form = document.getElementById('report-form');
+  if (!form || form.dataset.editable !== '1') return;
+  var qs = Array.prototype.slice.call(form.querySelectorAll('.q'));
+  if (qs.length < 2) return;
+  var nav = form.querySelector('.step-nav');
+  var submit = form.querySelector('.submit-bar [value="submit"]');
+  var bar = document.createElement('div');
+  bar.className = 'progress-step';
+  form.insertBefore(bar, form.firstChild);
+  var toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'btn btn-outline-secondary btn-sm step-toggle';
+  form.insertBefore(toggle, form.firstChild);
+  nav.innerHTML = '<button type="button" class="btn btn-outline-secondary">前の質問</button>' +
+                  '<button type="button" class="btn btn-primary">次の質問</button>';
+  var back = nav.children[0], next = nav.children[1];
+  var i = 0, all = false;
+  function draw() {
+    qs.forEach(function (q, n) { q.hidden = !all && n !== i; });
+    bar.hidden = nav.hidden = all;
+    toggle.textContent = all ? '1問ずつ表示' : 'まとめて表示';
+    bar.innerHTML = '全' + qs.length + '問中 ' + (i + 1) + '問目<div class="track"><i style="width:' + ((i + 1) / qs.length * 100) + '%"></i></div>';
+    back.disabled = i === 0;
+    next.disabled = i === qs.length - 1;
+    submit.hidden = !all && i !== qs.length - 1;
+  }
+  back.onclick = function () { i--; draw(); window.scrollTo(0, 0); };
+  next.onclick = function () { i++; draw(); window.scrollTo(0, 0); };
+  toggle.onclick = function () { all = !all; draw(); };
+  draw();
+})();
+</script>
 {% endblock %}

@@ -4,6 +4,7 @@
 <h4 class="mb-4">あなたの1on1 履歴</h4>
 
 {% if sessions %}
+<div class="table-responsive">
 <table class="table table-hover">
   <thead>
     <tr>
@@ -20,6 +21,7 @@
     {% endfor %}
   </tbody>
 </table>
+</div>
 {% else %}
 <p class="text-secondary">まだ1on1の記録がありません。</p>
 {% endif %}

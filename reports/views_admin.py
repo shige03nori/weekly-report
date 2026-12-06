@@ -45,8 +45,14 @@ def admin_status_view(request):
     current_week = get_week_start(get_today())
     week_choices = [current_week - timedelta(weeks=i) for i in range(12)]
 
+    submitted_count = sum(1 for ud in users_data if ud['submitted'])
+    total_count = len(users_data)
+
     return render(request, 'reports/admin_status.html', {
         'users_data': users_data,
+        'submitted_count': submitted_count,
+        'unsubmitted_count': total_count - submitted_count,
+        'submit_rate': round(submitted_count * 100 / total_count) if total_count else 0,
         'selected_week': selected_week,
         'week_choices': week_choices,
         'departments': departments,

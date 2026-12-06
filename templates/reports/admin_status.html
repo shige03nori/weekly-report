@@ -12,14 +12,20 @@
   <button class="btn btn-primary">表示</button>
 </form>
 
-<h5>{{ selected_week }} 〜 の週</h5>
+<p class="text-secondary">{{ selected_week }} 〜 の週</p>
+<div class="stats">
+  <div class="stat ok"><b>{{ submitted_count }}</b><span>提出済み</span></div>
+  <div class="stat bad"><b>{{ unsubmitted_count }}</b><span>未提出</span></div>
+  <div class="stat"><b>{{ submit_rate }}%</b><span>提出率</span></div>
+</div>
 <div class="table-responsive">
-<table class="table table-striped align-middle">
-  <thead><tr><th>氏名</th><th>状態</th><th>週報</th></tr></thead>
+<table class="table align-middle">
+  <thead><tr><th>氏名</th><th>部署</th><th>状態</th><th>週報</th></tr></thead>
   <tbody>
   {% for ud in users_data %}
     <tr>
-      <td>{{ ud.user.name }}</td>
+      <td class="fw-bold">{{ ud.user.name }}</td>
+      <td class="text-secondary">{{ ud.user.department|default:"—" }}</td>
       <td>
         {% if ud.submitted %}
           <span class="badge bg-success">提出済み</span>
@@ -29,7 +35,7 @@
       </td>
       <td>
         {% if ud.submitted %}
-          <a href="{% url 'admin_report' ud.user.id selected_week|date:'Y-m-d' %}" class="btn btn-sm btn-outline-primary py-0" style="font-size:0.8rem;">閲覧</a>
+          <a href="{% url 'admin_report' ud.user.id selected_week|date:'Y-m-d' %}" class="btn btn-sm btn-outline-primary">閲覧</a>
         {% endif %}
       </td>
     </tr>

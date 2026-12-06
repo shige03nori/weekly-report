@@ -2,54 +2,55 @@
 {% load report_tags %}
 {% block title %}週報閲覧 - {{ week_start }}{% endblock %}
 {% block content %}
-<div class="d-flex align-items-center mb-3 gap-3">
-  <h3 class="mb-0">週報 {{ week_start }} 〜（閲覧）</h3>
-  <a href="/" class="btn btn-outline-secondary btn-sm">← カレンダーに戻る</a>
+<div class="page-head">
+  <div>
+    <h3>週報 {{ week_start }} 〜（閲覧）</h3>
+    {% if report.submitted_at %}
+      <p class="text-muted small mb-0">提出日時: {{ report.submitted_at|date:"Y年m月d日 H:i" }}</p>
+    {% endif %}
+  </div>
+  <a href="/" class="btn btn-outline-secondary btn-sm">カレンダーに戻る</a>
 </div>
 
 {% if target_user %}
   <div class="alert alert-info">{{ target_user.name }} さんの週報</div>
 {% endif %}
 
-{% if report.submitted_at %}
-  <p class="text-muted small">提出日時: {{ report.submitted_at|date:"Y年m月d日 H:i" }}</p>
-{% endif %}
-
 {# Q1 #}
 <div class="card mb-4">
-  <div class="card-header bg-black text-primary fw-bold">Q1 現場について教えてください</div>
+  <div class="card-header">Q1 現場について教えてください</div>
   <div class="card-body">
-    <table class="table table-bordered mb-0 q1-table">
-      <thead><tr><th style="width:30%">項目</th><th>回答</th></tr></thead>
-      <tbody>
-      {% for field in q1_fields %}
-        <tr><td class="fw-bold">{{ field.label }}</td><td>{{ field.value }}</td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
+    <div class="q1-grid">
+    {% for field in q1_fields %}
+      <div class="mb-3">
+        <div class="form-label">{{ field.label }}</div>
+        <p class="answer">{{ field.value|default:"—" }}</p>
+      </div>
+    {% endfor %}
+    </div>
   </div>
 </div>
 
 {# 動的Q #}
 {% for section in sections %}
 <div class="card mb-4">
-  <div class="card-header bg-black text-primary fw-bold">{{ section.title }}</div>
+  <div class="card-header">{{ section.title }}</div>
   <div class="card-body">
     {% if section.section_type == 'radio_matrix' %}
-      <div class="table-responsive">
-      <table class="table table-bordered mb-0 radio-matrix-table">
-        <thead><tr><th>項目</th>{% for label in section.scale_labels %}<th class="text-center">{{ label }}</th>{% endfor %}</tr></thead>
+      <div class="table-responsive" style="border:0;margin:0;">
+      <table class="table mb-0 matrix ro">
+        <thead><tr><th>項目</th>{% for label in section.scale_labels %}<th>{{ label }}</th>{% endfor %}</tr></thead>
         <tbody>
         {% for item in section.items.all %}
           {% with section_answers=current_answers|get_item:section.id %}
           <tr>
-            <td>{{ item.label }}</td>
+            <th scope="row">{{ item.label }}</th>
             {% for label in section.scale_labels %}
-              <td class="text-center">
-                {% if section_answers|get_item:item.id == label %}
-                  <span class="text-success fw-bold">○</span>
-                {% endif %}
-              </td>
+              {% if section_answers|get_item:item.id == label %}
+                <td class="sel" data-l="{{ label }}"><span class="pick">○</span></td>
+              {% else %}
+                <td class="no" data-l="{{ label }}"></td>
+              {% endif %}
             {% endfor %}
           </tr>
           {% endwith %}
@@ -59,11 +60,11 @@
       </div>
     {% elif section.section_type == 'select' %}
       {% with section_answers=current_answers|get_item:section.id %}
-      <p>{{ section_answers|get_item:None|default:"（未回答）" }}</p>
+      <p class="answer">{{ section_answers|get_item:None|default:"（未回答）" }}</p>
       {% endwith %}
     {% else %}
       {% with section_answers=current_answers|get_item:section.id %}
-      <p class="mb-0" style="white-space:pre-wrap">{{ section_answers|get_item:None|default:"（未回答）" }}</p>
+      <p class="answer">{{ section_answers|get_item:None|default:"（未回答）" }}</p>
       {% endwith %}
     {% endif %}
   </div>

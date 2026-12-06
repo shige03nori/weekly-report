@@ -14,12 +14,12 @@
   <button class="btn btn-primary">表示</button>
 </form>
 
-<h5>{{ year }}年度（全{{ all_weeks|length }}週）</h5>
+<p class="text-secondary">{{ year }}年度（全{{ all_weeks|length }}週）</p>
 <div class="table-responsive">
-  <table class="table table-bordered text-center align-middle" style="table-layout: auto;">
+  <table class="table grid-table mk-year text-center align-middle" style="table-layout: auto;">
     <thead>
       <tr style="height:2rem;">
-        <th style="min-width:130px; position:sticky; left:0; z-index:2; background:var(--bs-body-bg); padding:2px 6px; vertical-align:middle;" class="text-start">氏名</th>
+        <th style="min-width:130px; position:sticky; left:0; z-index:2; padding:2px 6px; vertical-align:middle;" class="text-start">氏名</th>
         {% for w in all_weeks %}
           <th style="min-width:36px; font-size:0.7rem; padding:2px; vertical-align:middle;">{{ w|date:"n/j" }}</th>
         {% endfor %}
@@ -29,13 +29,13 @@
     <tbody>
       {% for row in matrix %}
         <tr>
-          <td class="text-start fw-bold" style="position:sticky; left:0; z-index:1; background:var(--bs-body-bg);">{{ row.user.name }}</td>
+          <td class="text-start fw-bold" style="">{{ row.user.name }}</td>
           {% for week, submitted in row.cells %}
             <td style="padding:3px;">
               {% if submitted %}
-                <span class="text-success fw-bold">✓</span>
+                <span class="mk on" role="img" aria-label="提出"></span>
               {% else %}
-                <span class="text-muted" style="font-size:0.75rem;">✗</span>
+                <span class="mk off" role="img" aria-label="未提出"></span>
               {% endif %}
             </td>
           {% endfor %}

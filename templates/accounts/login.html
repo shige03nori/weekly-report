@@ -1,37 +1,33 @@
 {% extends 'base.html' %}
 {% block title %}ログイン - 週報システム{% endblock %}
+{% block body_class %}login-page{% endblock %}
+{% block main_class %}login-main{% endblock %}
+{% block messages %}{% endblock %}
 {% block content %}
-<div class="login-wrapper">
-<div class="row justify-content-center w-100">
-  <div class="col-md-5">
-    <div class="card shadow-lg">
-      <div class="card-body p-4">
-        <h4 class="card-title text-center mb-4">週報システム ログイン</h4>
-        <form method="post">
-          {% csrf_token %}
-          <div class="mb-3">
-            <label class="form-label">メールアドレス</label>
-            <input type="email" name="username" class="form-control" required autofocus>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">パスワード</label>
-            <input type="password" name="password" class="form-control" required>
-          </div>
-          {% if messages %}
-            {% for message in messages %}
-              <div class="alert alert-danger">{{ message }}</div>
-            {% endfor %}
-          {% endif %}
-          {% if form.non_field_errors %}
-            <div class="alert alert-danger">
-              {% for error in form.non_field_errors %}{{ error }}{% endfor %}
-            </div>
-          {% endif %}
-          <button type="submit" class="btn btn-primary w-100">ログイン</button>
-        </form>
+<div class="login-wrap">
+  <div class="login-card">
+    <h1>週報システム</h1>
+    <p class="lead">今週の現場のようすを、短く正確に。</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label" for="id_username">メールアドレス</label>
+        <input type="email" name="username" id="id_username" class="form-control" required autofocus>
       </div>
-    </div>
+      <div class="mb-3">
+        <label class="form-label" for="id_password">パスワード</label>
+        <input type="password" name="password" id="id_password" class="form-control" required>
+      </div>
+      {% for message in messages %}
+        <div class="alert alert-danger">{{ message }}</div>
+      {% endfor %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+          {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+        </div>
+      {% endif %}
+      <button type="submit" class="btn btn-primary">ログイン</button>
+    </form>
   </div>
-</div>
 </div>
 {% endblock %}

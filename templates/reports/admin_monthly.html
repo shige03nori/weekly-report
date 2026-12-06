@@ -18,9 +18,9 @@
   <button class="btn btn-primary">表示</button>
 </form>
 
-<h5>{{ year }}年{{ month }}月</h5>
+<p class="text-secondary">{{ year }}年{{ month }}月</p>
 <div class="table-responsive">
-  <table class="table table-bordered text-center align-middle" style="min-width: 400px;">
+  <table class="table grid-table text-center align-middle" style="min-width: 400px;">
     <thead>
       <tr>
         <th class="text-start" style="min-width:120px;">氏名</th>
@@ -37,9 +37,9 @@
           {% for week, submitted in row.cells %}
             <td>
               {% if submitted %}
-                <span class="text-success fw-bold fs-5">✓</span>
+                <span class="mk on" role="img" aria-label="提出"></span>
               {% else %}
-                <span class="text-danger">✗</span>
+                <span class="mk off" role="img" aria-label="未提出"></span>
               {% endif %}
             </td>
           {% endfor %}

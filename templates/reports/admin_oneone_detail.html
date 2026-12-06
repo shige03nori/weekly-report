@@ -21,7 +21,7 @@
     <h6 class="text-warning">■ {{ section_key.0 }}. {{ section_key.1 }}</h6>
     {% for answer in answers %}
     <div class="mb-3">
-      <label class="form-label text-light">
+      <label class="form-label">
         {{ answer.question.question_text }}
         {% if answer.question.hint_text %}
           <span class="text-secondary small ms-2">（{{ answer.question.hint_text }}）</span>
@@ -29,7 +29,7 @@
       </label>
       <textarea
         name="answer_{{ answer.id }}"
-        class="form-control bg-dark text-light border-secondary"
+        class="form-control"
         rows="3"
       >{{ answer.text }}</textarea>
     </div>
