@@ -73,10 +73,23 @@ def admin_summary_view(request):
     if selected_dept:
         all_users = all_users.filter(department=selected_dept)
 
+    # 対象週: 年度初日以降の最初の月曜〜先週（今週は未確定のため除く）。
+    # 週報の行は開いた週にしか作られないので、行数ではなく経過週数で数える。
+    first_week = fiscal_start + timedelta(days=(-fiscal_start.weekday()) % 7)
+
     summary = []
     for user in all_users:
-        total = WeeklyReport.objects.filter(user=user, week_start__gte=fiscal_start, week_start__lt=current_week).count()
-        submitted = WeeklyReport.objects.filter(user=user, week_start__gte=fiscal_start, week_start__lt=current_week, submitted_at__isnull=False).count()
+        reports = WeeklyReport.objects.filter(
+            user=user, week_start__gte=first_week, week_start__lt=current_week)
+        submitted = reports.filter(submitted_at__isnull=False).count()
+        # 年度の途中で登録されたユーザーは、登録した週から数える
+        # （それより前に週報の記録があれば、その週から）
+        start = max(first_week, get_week_start(user.created_at.date()))
+        earliest = reports.order_by('week_start').values_list('week_start', flat=True).first()
+        if earliest and earliest < start:
+            start = earliest
+        total = max((current_week - start).days // 7, 0)
+        total = max(total, submitted)
         summary.append({
             'user': user,
             'submitted': submitted,

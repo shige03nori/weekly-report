@@ -43,3 +43,37 @@ def test_admin_summary(client, admin_user, regular_user):
     client.login(username='admin@test.com', password='pass')
     response = client.get(reverse('admin_summary'))
     assert response.status_code == 200
+
+
+def _summary_row(response, name):
+    return next(s for s in response.context['summary'] if s['user'].name == name)
+
+
+def test_admin_summary_counts_weeks_without_report_rows(client, admin_user, regular_user, monkeypatch):
+    """一度も開いていない週（行なし）も未提出回数に数える"""
+    import reports.views_admin as va
+    from django.utils import timezone
+    monkeypatch.setattr(va, 'get_today', lambda: date(2026, 4, 27))  # 今週=4/27、対象週は 4/6,13,20
+    User.objects.filter(pk=regular_user.pk).update(created_at=timezone.make_aware(
+        timezone.datetime(2026, 1, 1)))
+    WeeklyReport.objects.create(user=regular_user, week_start=date(2026, 4, 6),
+                                submitted_at=timezone.now())
+    WeeklyReport.objects.create(user=regular_user, week_start=date(2026, 4, 13))  # 下書き
+    client.login(username='admin@test.com', password='pass')
+    row = _summary_row(client.get(reverse('admin_summary')), '一般ユーザー')
+    assert row['submitted'] == 1
+    assert row['not_submitted'] == 2      # 下書きの週 + 行のない 4/20
+    assert row['rate'] == 33
+
+
+def test_admin_summary_starts_from_join_week(client, admin_user, regular_user, monkeypatch):
+    """年度の途中で登録されたユーザーは、登録前の週を未提出に数えない"""
+    import reports.views_admin as va
+    from django.utils import timezone
+    monkeypatch.setattr(va, 'get_today', lambda: date(2026, 4, 27))
+    User.objects.filter(pk=regular_user.pk).update(created_at=timezone.make_aware(
+        timezone.datetime(2026, 4, 15)))  # 4/13 の週に登録 → 4/13, 4/20 が対象
+    client.login(username='admin@test.com', password='pass')
+    row = _summary_row(client.get(reverse('admin_summary')), '一般ユーザー')
+    assert row['submitted'] == 0
+    assert row['not_submitted'] == 2
