@@ -9,7 +9,11 @@
       <p class="text-muted small mb-0">提出日時: {{ report.submitted_at|date:"Y年m月d日 H:i" }}</p>
     {% endif %}
   </div>
-  <a href="/" class="btn btn-outline-secondary btn-sm">カレンダーに戻る</a>
+  {% if target_user %}
+    <a href="{% url 'admin_status' %}" class="btn btn-outline-secondary btn-sm">提出状況に戻る</a>
+  {% else %}
+    <a href="/" class="btn btn-outline-secondary btn-sm">カレンダーに戻る</a>
+  {% endif %}
 </div>
 
 {% if target_user %}

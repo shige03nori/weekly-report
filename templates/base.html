@@ -83,7 +83,7 @@
     .dock { display: none; }
 
     /* ===== ボタン ===== */
-    .btn { border-radius: 99px; font-weight: 700; border-width: 2px; padding: .5rem 1.3rem; }
+    .btn { border-radius: 99px; font-weight: 700; border-width: 2px; padding: .5rem 1.3rem; white-space: nowrap; }
     .btn-sm { padding: .2rem .85rem; }
     .btn-primary {
       --bs-btn-bg: #ff7800; --bs-btn-border-color: #ff7800; --bs-btn-color: #231000;
@@ -111,7 +111,9 @@
     .form-control, .form-select {
       background-color: var(--c-soft); border: 2px solid transparent; border-radius: 12px; padding: .6rem .85rem;
     }
+    .form-select { padding-right: 2.25rem; }
     .form-control-sm, .form-select-sm { padding: .3rem .6rem; border-radius: 10px; }
+    .form-select-sm { padding-right: 2rem; }
     .form-control:focus, .form-select:focus { background-color: #fff; border-color: var(--c-orange); box-shadow: none; }
     .form-label { font-weight: 700; font-size: .88rem; margin-bottom: .25rem; }
     input[type="radio"], input[type="checkbox"] { accent-color: var(--c-orange); cursor: pointer; }
@@ -136,10 +138,12 @@
     .badge.bg-primary { background-color: var(--c-orange) !important; color: #231000 !important; }
     .badge.bg-secondary { background-color: var(--c-soft) !important; color: var(--c-muted) !important; }
     .alert { border-radius: 14px; border-width: 2px; }
+    .alert-info { background: #fff7ee; border-color: #ffd9b3; color: var(--c-orange-deep); font-weight: 700; }
     .text-warning { color: var(--c-orange-deep) !important; }
     .text-success { color: var(--c-ok) !important; }
     .text-danger { color: var(--c-bad) !important; }
-    .progress { background: var(--c-soft); border-radius: 99px; }
+    .progress { background: var(--c-soft); border-radius: 99px; min-width: 110px; }
+    .progress-bar { min-width: 2.8em; }
     .progress-bar.bg-success { background-color: var(--c-ok) !important; }
 
     /* ===== ○✗ マーク ===== */
