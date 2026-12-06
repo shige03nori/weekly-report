@@ -9,7 +9,7 @@ from .models import (
     WeeklyReport, Q1ProjectField, Q1FieldTemplate,
     QuestionSection, QuestionItem, Answer, DailyReport
 )
-from .utils import get_week_start, is_editable_week, today as get_today
+from .utils import get_week_start, is_editable_week, parse_date_or_404, today as get_today
 
 
 @login_required
@@ -84,7 +84,7 @@ def home_view(request):
 
 @login_required
 def report_view(request, week_start_str):
-    week_start = date.fromisoformat(week_start_str)
+    week_start = parse_date_or_404(week_start_str)
     editable = is_editable_week(week_start)
 
     report, _ = WeeklyReport.objects.get_or_create(
@@ -182,7 +182,7 @@ def report_view(request, week_start_str):
 
 @login_required
 def report_readonly_view(request, week_start_str):
-    week_start = date.fromisoformat(week_start_str)
+    week_start = parse_date_or_404(week_start_str)
     report = get_object_or_404(WeeklyReport, user=request.user, week_start=week_start)
     q1_fields = report.q1_fields.all()
     sections = QuestionSection.objects.filter(is_active=True)

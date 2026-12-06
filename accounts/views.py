@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.shortcuts import render, redirect
 from django.contrib import messages
+from django.utils.http import url_has_allowed_host_and_scheme
 
 
 def login_view(request):
@@ -12,7 +13,12 @@ def login_view(request):
     form = AuthenticationForm(request, data=request.POST or None)
     if request.method == 'POST' and form.is_valid():
         login(request, form.get_user())
-        return redirect(request.GET.get('next', 'home'))
+        next_url = request.POST.get('next') or request.GET.get('next') or ''
+        if not url_has_allowed_host_and_scheme(
+            next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+        ):
+            next_url = 'home'
+        return redirect(next_url)
     elif request.method == 'POST':
         messages.error(request, 'メールアドレスまたはパスワードが正しくありません')
     return render(request, 'accounts/login.html', {'form': form})

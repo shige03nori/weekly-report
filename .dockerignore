@@ -1,0 +1,13 @@
+.git
+.env
+db.sqlite3
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.playwright-cli/
+.playwright-mcp/
+docs/
+tests/
+staticfiles/
+*.png

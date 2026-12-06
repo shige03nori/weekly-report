@@ -5,7 +5,7 @@ from django.contrib.auth import get_user_model
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from .models import WeeklyReport, QuestionSection, Q1FieldTemplate, DailyReport
-from .utils import get_week_start, today as get_today
+from .utils import get_week_start, parse_date_or_404, today as get_today
 
 User = get_user_model()
 
@@ -22,7 +22,7 @@ def admin_required(view_func):
 @admin_required
 def admin_status_view(request):
     week_str = request.GET.get('week')
-    selected_week = date.fromisoformat(week_str) if week_str else get_week_start(get_today())
+    selected_week = parse_date_or_404(week_str) if week_str else get_week_start(get_today())
     selected_dept = request.GET.get('department', '')
 
     all_users = User.objects.filter(is_active=True).order_by('name')
@@ -108,9 +108,9 @@ def admin_summary_view(request):
 @admin_required
 def admin_report_view(request, user_id, week_start_str):
     from .models import QuestionSection
-    target_user = User.objects.get(id=user_id)
-    week_start = date.fromisoformat(week_start_str)
-    report = WeeklyReport.objects.get(user=target_user, week_start=week_start)
+    target_user = get_object_or_404(User, id=user_id)
+    week_start = parse_date_or_404(week_start_str)
+    report = get_object_or_404(WeeklyReport, user=target_user, week_start=week_start)
     sections = QuestionSection.objects.filter(is_active=True)
     q1_fields = report.q1_fields.all()
     current_answers = {}
@@ -146,7 +146,7 @@ def admin_questions_view(request):
         else:
             if action == 'toggle_active':
                 section_id = request.POST.get('section_id')
-                section = QuestionSection.objects.get(id=section_id)
+                section = get_object_or_404(QuestionSection, id=section_id)
                 section.is_active = not section.is_active
                 section.save()
             elif action == 'reorder':
@@ -184,13 +184,30 @@ def admin_users_view(request):
     return render(request, 'reports/admin_users.html', {'users': users, 'form': form})
 
 
+def _demotion_error(request, target):
+    """管理者権限を外してよいか。自分自身と最後の管理者は外せない（理由を返す）。"""
+    if target.pk == request.user.pk:
+        return '自分自身の管理者権限は外せません'
+    if target.is_admin and not User.objects.filter(is_admin=True, is_active=True).exclude(pk=target.pk).exists():
+        return '最後の管理者の権限は外せません'
+    return None
+
+
 @admin_required
 def admin_edit_user_view(request, user_id):
     from .forms_admin import UserEditForm
-    target = User.objects.get(id=user_id)
+    target = get_object_or_404(User, id=user_id)
     if request.method == 'POST':
+        was_admin = target.is_admin  # フォーム検証で instance が書き換わる前に控える
         form = UserEditForm(request.POST, instance=target)
         if form.is_valid():
+            if was_admin and not form.cleaned_data['is_admin']:
+                target.is_admin = True
+                error = _demotion_error(request, target)
+                if error:
+                    messages.error(request, error)
+                    return redirect('admin_users')
+                target.is_admin = False
             form.save()
             messages.success(request, 'ユーザー情報を更新しました')
     return redirect('admin_users')
@@ -199,7 +216,12 @@ def admin_edit_user_view(request, user_id):
 @admin_required
 def admin_toggle_admin_view(request, user_id):
     if request.method == 'POST':
-        target = User.objects.get(id=user_id)
+        target = get_object_or_404(User, id=user_id)
+        if target.is_admin:
+            error = _demotion_error(request, target)
+            if error:
+                messages.error(request, error)
+                return redirect('admin_users')
         target.is_admin = not target.is_admin
         target.save()
     return redirect('admin_users')

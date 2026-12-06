@@ -1,5 +1,7 @@
 from django import forms
 from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from .models import QuestionSection, Q1FieldTemplate, OneOnOneSession, OneOnOneQuestion
 
 User = get_user_model()
@@ -20,6 +22,18 @@ class UserCreateForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ['email', 'name', 'department', 'is_admin', 'is_trainee', 'password']
+
+    def clean(self):
+        cleaned = super().clean()
+        password = cleaned.get('password')
+        if password:
+            # 入力済みのメール・氏名と照らして、弱いパスワードを拒否する
+            candidate = User(email=cleaned.get('email', ''), name=cleaned.get('name', ''))
+            try:
+                validate_password(password, candidate)
+            except ValidationError as e:
+                self.add_error('password', e)
+        return cleaned
 
     def save(self, commit=True):
         user = super().save(commit=False)

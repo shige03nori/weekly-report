@@ -16,3 +16,12 @@ def is_editable_week(week_start: date) -> bool:
     current_week = get_week_start(today())
     two_weeks_ago = current_week - timedelta(weeks=2)
     return two_weeks_ago <= week_start <= current_week
+
+
+def parse_date_or_404(value: str) -> date:
+    """URL/クエリの日付文字列を date にする。不正な値は 500 ではなく 404 にする。"""
+    from django.http import Http404
+    try:
+        return date.fromisoformat(value)
+    except (TypeError, ValueError):
+        raise Http404('日付が正しくありません')

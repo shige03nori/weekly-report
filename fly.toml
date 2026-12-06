@@ -5,6 +5,7 @@ primary_region = "nrt"
 
 [env]
   DEBUG = "False"
+  SECURE_SSL_REDIRECT = "True"
   LANGUAGE_CODE = "ja"
   TIME_ZONE = "Asia/Tokyo"
 
