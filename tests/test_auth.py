@@ -60,3 +60,10 @@ def test_password_change_success(client, user):
     assert response.status_code == 302
     user.refresh_from_db()
     assert user.check_password('newpass456!Aa')
+
+
+def test_logo_and_favicon_on_login_page(client):
+    body = client.get('/login/').content.decode()
+    assert 'class="logo"' in body
+    assert 'img/favicon.svg' in body
+    assert 'apple-touch-icon' in body

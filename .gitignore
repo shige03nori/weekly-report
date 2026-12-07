@@ -11,3 +11,4 @@ staticfiles/
 .playwright-mcp/
 *.png
 .superpowers/
+!reports/static/img/*.png

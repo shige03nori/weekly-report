@@ -6,7 +6,7 @@
 {% block content %}
 <div class="login-wrap">
   <div class="login-card">
-    <h1>週報システム</h1>
+    <h1>{% include 'partials/logo.html' with size=44 %}週報システム</h1>
     <p class="lead">今週の現場のようすを、短く正確に。</p>
     <form method="post">
       {% csrf_token %}
