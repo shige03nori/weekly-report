@@ -18,7 +18,7 @@
   <button class="btn btn-primary">表示</button>
 </form>
 
-<p class="text-secondary">{{ year }}年{{ month }}月</p>
+<p class="text-secondary">提出済みの <span class="mk on" aria-hidden="true"></span> を押すと、その週の週報を開きます。<br>{{ year }}年{{ month }}月</p>
 <div class="table-responsive">
   <table class="table grid-table text-center align-middle" style="min-width: 400px;">
     <thead>
@@ -37,7 +37,8 @@
           {% for week, submitted in row.cells %}
             <td>
               {% if submitted %}
-                <span class="mk on" role="img" aria-label="提出"></span>
+                <a href="{% url 'admin_report' row.user.id week|date:'Y-m-d' %}?back={{ request.get_full_path|urlencode }}" class="mk-link"
+                   title="{{ row.user.name }}さん {{ week|date:'n/j' }}〜の週報を見る" aria-label="{{ row.user.name }}さん {{ week|date:'n/j' }}〜 提出済み（週報を見る）"><span class="mk on"></span></a>
               {% else %}
                 <span class="mk off" role="img" aria-label="未提出"></span>
               {% endif %}

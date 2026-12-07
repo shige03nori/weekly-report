@@ -151,6 +151,9 @@
     .mk.on { background: var(--c-ok); }
     .mk.off { background: #fff; border: 2px solid var(--c-bad); }
     .mk-year .mk { width: 11px; height: 11px; }
+    .mk-link { display: inline-flex; padding: 6px; margin: -6px; border-radius: 50%; line-height: 0; }
+    .mk-link:hover, .mk-link:focus-visible { background: var(--c-orange-soft, #fff1e3); }
+    .mk-link:hover .mk.on { box-shadow: 0 0 0 2px var(--c-orange, #ff7800); }
     .mk-year .mk.off { border-color: var(--c-line); border-width: 1px; }
     .grid-table td:first-child { white-space: nowrap; }
 

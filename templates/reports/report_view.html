@@ -10,7 +10,7 @@
     {% endif %}
   </div>
   {% if target_user %}
-    <a href="{% url 'admin_status' %}" class="btn btn-outline-secondary btn-sm">提出状況に戻る</a>
+    <a href="{{ back_url }}" class="btn btn-outline-secondary btn-sm">{{ back_label }}</a>
   {% else %}
     <a href="/" class="btn btn-outline-secondary btn-sm">カレンダーに戻る</a>
   {% endif %}

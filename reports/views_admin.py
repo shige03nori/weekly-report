@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from .models import WeeklyReport, QuestionSection, Q1FieldTemplate, DailyReport
 from .utils import get_week_start, parse_date_or_404, today as get_today
 
@@ -105,12 +106,29 @@ def admin_summary_view(request):
     })
 
 
+BACK_LABELS = {
+    '/mgmt/monthly/': '月次に戻る',
+    '/mgmt/yearly/': '年次に戻る',
+    '/mgmt/status/': '提出状況に戻る',
+}
+
+
+def _admin_back(request):
+    """週報閲覧の「戻る」先。?back= が管理画面内のパスならそこへ、それ以外は提出状況へ。"""
+    back = request.GET.get('back', '')
+    path = back.split('?', 1)[0]
+    if back.startswith('/') and not back.startswith('//') and path in BACK_LABELS:
+        return back, BACK_LABELS[path]
+    return reverse('admin_status'), '提出状況に戻る'
+
+
 @admin_required
 def admin_report_view(request, user_id, week_start_str):
     from .models import QuestionSection
     target_user = get_object_or_404(User, id=user_id)
     week_start = parse_date_or_404(week_start_str)
     report = get_object_or_404(WeeklyReport, user=target_user, week_start=week_start)
+    back_url, back_label = _admin_back(request)
     sections = QuestionSection.objects.filter(is_active=True)
     q1_fields = report.q1_fields.all()
     current_answers = {}
@@ -127,6 +145,8 @@ def admin_report_view(request, user_id, week_start_str):
         'q1_fields': q1_fields,
         'current_answers': current_answers,
         'target_user': target_user,
+        'back_url': back_url,
+        'back_label': back_label,
     })
 
 

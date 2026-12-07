@@ -105,3 +105,43 @@ def test_admin_create_user_form(client, admin_user):
     assert u.is_trainee and not u.is_admin and u.check_password('pw12345678')
     r = client.post(url, {'name': '', 'email': 'bad', 'password': ''})
     assert r.status_code == 200 and 'fx-err' in r.content.decode()
+
+
+# --- 月次・年次から週報を開く ---
+def _submitted(user, week):
+    from django.utils import timezone
+    return WeeklyReport.objects.create(user=user, week_start=week, submitted_at=timezone.now())
+
+
+def test_monthly_links_to_submitted_report(client, admin_user, regular_user):
+    _submitted(regular_user, date(2026, 3, 9))
+    client.force_login(admin_user)
+    r = client.get(reverse('admin_monthly'), {'year': 2026, 'month': 3})
+    url = reverse('admin_report', args=[regular_user.id, '2026-03-09'])
+    assert url in r.content.decode()
+
+
+def test_yearly_links_to_submitted_report(client, admin_user, regular_user):
+    _submitted(regular_user, date(2026, 5, 4))
+    client.force_login(admin_user)
+    r = client.get(reverse('admin_yearly'), {'year': 2026})
+    assert reverse('admin_report', args=[regular_user.id, '2026-05-04']) in r.content.decode()
+
+
+def test_report_back_link_returns_to_monthly(client, admin_user, regular_user):
+    _submitted(regular_user, date(2026, 3, 9))
+    client.force_login(admin_user)
+    url = reverse('admin_report', args=[regular_user.id, '2026-03-09'])
+    body = client.get(url, {'back': '/mgmt/monthly/?year=2026&month=3'}).content.decode()
+    assert 'href="/mgmt/monthly/?year=2026&amp;month=3"' in body
+    assert '月次に戻る' in body
+
+
+@pytest.mark.parametrize('back', ['https://evil.example/', '//evil.example/mgmt/monthly/', '/report/x/'])
+def test_report_back_link_rejects_other_urls(client, admin_user, regular_user, back):
+    _submitted(regular_user, date(2026, 3, 9))
+    client.force_login(admin_user)
+    url = reverse('admin_report', args=[regular_user.id, '2026-03-09'])
+    body = client.get(url, {'back': back}).content.decode()
+    assert '提出状況に戻る' in body
+    assert 'evil' not in body
